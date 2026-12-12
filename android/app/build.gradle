@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.6.1' }
+android {
+ namespace 'de.sobotec.w126diagnose'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'de.sobotec.w126diagnose'
+  minSdk 23
+  targetSdk 32
+  versionCode 19
+  versionName '1.9'
+ }
+}
