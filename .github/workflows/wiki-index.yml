@@ -1,0 +1,39 @@
+name: Wiki index
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 3 * * 1'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/wiki-index.yml']
+permissions:
+  contents: write
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public article titles only
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.parse, datetime, time
+          titles=set()
+          params={'action':'query','list':'allpages','apnamespace':'0','aplimit':'500','format':'json'}
+          for i in range(100):
+              req=urllib.request.Request('https://www.w126-wiki.de/api.php?'+urllib.parse.urlencode(params),headers={'User-Agent':'W126DiagnosePRO/2.0 (public article link index; https://github.com/Gobotte1981/w126-diagnose-pro)'})
+              with urllib.request.urlopen(req,timeout=30) as f: data=json.load(f)
+              titles.update(x['title'] for x in data['query']['allpages'])
+              if 'continue' not in data: break
+              params.update(data['continue'])
+              time.sleep(1)
+          else: raise RuntimeError('Incomplete index')
+          if not titles: raise RuntimeError('Empty index')
+          with open('wiki-index.json','w',encoding='utf-8') as f: json.dump({'titles':sorted(titles),'date':datetime.datetime.now(datetime.timezone.utc).isoformat()},f,ensure_ascii=False)
+          PY
+      - name: Store index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wiki-index.json
+          git diff --cached --quiet || git commit -m "Refresh W126 Wiki link index"
+          git push
