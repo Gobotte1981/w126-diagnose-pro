@@ -6,7 +6,7 @@ android {
   applicationId 'de.sobotec.w126diagnose'
   minSdk 23
   targetSdk 32
-  versionCode 19
-  versionName '1.9'
+  versionCode 20
+  versionName '2.0'
  }
 }
